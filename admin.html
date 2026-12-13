@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かんたん編集(デモ) | anaccelle</title>
+<style>
+:root{--ink:#1d1d22;--line:#d9d5cb;--bg:#f6f4ef;--card:#fff;--mute:#68665f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif;line-height:1.7}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:#000;color:#fff}
+.bar b{letter-spacing:.04em}
+.bar a{color:#000;background:#ece7dd;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:999px;font-size:14px}
+.bar .links{display:flex;gap:8px}
+.wrap{max-width:940px;margin:0 auto;padding:26px 18px 90px}
+h1{font-size:24px;margin:0 0 4px}
+.hint{color:var(--mute);margin:0 0 20px}
+.note{background:#fff7e0;border:1px solid #ecd9a0;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:22px}
+.panel h2{font-size:18px;margin:0 0 4px}
+.panel .sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafafa;display:flex;flex-direction:column}
+.ph .im{aspect-ratio:4/3;background:#111 center/cover no-repeat;position:relative;transition:.2s}
+.ph .im.over{outline:3px solid #111;outline-offset:-3px;filter:brightness(1.3)}
+.ph .im i{position:absolute;left:8px;top:8px;background:#000c;color:#fff;font-style:normal;font-size:11px;padding:2px 8px;border-radius:6px}
+.ph .tx{padding:10px}
+.ph b{display:block;font-size:14px}
+.ph span.s{font-size:12px;color:var(--mute)}
+.ph .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#111;color:#fff}
+.btn.sub{background:#e9e5da;color:#111}
+.btn.del{background:#fff;color:#b3261e;border:1px solid #e3b5b1}
+.btn.main{font-size:16px;padding:14px 30px}
+.f{margin-bottom:14px}
+.f label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.f input[type=text],.f input[type=date],.f textarea{width:100%;padding:12px;border:1px solid #bdb8ac;border-radius:10px;font:inherit;background:#fff}
+.f textarea{min-height:84px;resize:vertical}
+.f input:focus,.f textarea:focus{outline:3px solid #8a8a8a88;border-color:#111}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.drop{border:2px dashed #b3ad9f;border-radius:14px;padding:14px;text-align:center;background:#faf8f3}
+.drop.over{border-color:#111;background:#eee}
+.drop img{max-width:160px;max-height:160px;border-radius:8px;display:none;margin:0 auto 8px}
+.drop.has img{display:block}
+.it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.it:last-child{border:0}
+.it img{width:56px;height:56px;border-radius:6px;object-fit:cover;background:#ddd;flex:none}
+.it .m{flex:1;min-width:0}
+.it .m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .m span{font-size:12px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);background:#111;color:#fff;padding:13px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast a{background:#ece7dd;color:#000;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><b>anaccelle かんたん編集</b><div class="links"><a href="index.html">サイトを見る</a><a href="news.html">ニュースを見る</a></div></div>
+<div class="wrap">
+  <h1>写真とニュースを自分で変える</h1>
+  <p class="hint">写真を置くだけ、文章を書いて「追加する」を押すだけです。デザインと動きは、そのまま変わりません。</p>
+  <div class="note">これは営業用のデモです。直した内容は、いま使っているこのブラウザの中にだけ保存されます。本番では、クラウドに保存して全員のサイトに反映する形で作ります。</div>
+
+  <section class="panel">
+    <h2>① サイトの写真を入れ替える</h2>
+    <p class="sub">写真の枠に、パソコンの写真をドラッグして置くか、「変える」を押します。</p>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <form class="panel" id="form" autocomplete="off">
+    <h2>② ニュースを追加する</h2>
+    <p class="sub">追加すると、ニュースのページといちばん上の「news」に出ます。</p>
+    <div class="row2">
+      <div class="f"><label for="nDate">日付</label><input type="date" id="nDate" required></div>
+      <div class="f"><label for="nTag">種類</label><input type="text" id="nTag" value="news" maxlength="14"></div>
+    </div>
+    <div class="f"><label for="nTitle">題名(英語でも日本語でも)</label><input type="text" id="nTitle" required maxlength="70" placeholder="例: New single is out now!"></div>
+    <div class="f"><label for="nBody">本文(日本語)</label><textarea id="nBody" maxlength="200" placeholder="例: 新曲をリリースしました!"></textarea></div>
+    <div class="f"><label>写真(なくても大丈夫です)</label>
+      <div class="drop" id="nDrop"><img id="nImg" alt=""><div id="nMsg">写真をここにドラッグして置くか、ボタンで選びます</div>
+        <div style="margin-top:8px"><button class="btn sub" type="button" id="nPick">写真を選ぶ</button> <button class="btn del" type="button" id="nClr" hidden>はずす</button></div>
+        <input type="file" id="nFile" accept="image/*" hidden></div></div>
+    <button class="btn main" type="submit">追加する</button>
+  </form>
+
+  <section class="panel">
+    <h2>いま追加してあるニュース</h2>
+    <div id="list"></div>
+  </section>
+
+  <section class="panel">
+    <h2>全部、最初の状態に戻す</h2>
+    <p class="sub">デモで入れ替えた写真とニュースを、すべて消して元のサイトに戻します。</p>
+    <button class="btn del" type="button" id="reset">最初の状態に戻す</button>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"><span id="tm"></span><a id="tg" href="index.html" hidden>サイトを見る</a></div>
+<script>
+var K="anaccelle-edit-v1";
+var SLOTS=[
+ {k:"top",name:"トップの写真",where:"最初の画面",img:"images/top-sm.jpg"},
+ {k:"music",name:"ミュージックの写真",where:"曲のページ",img:"images/music-sm.jpg"},
+ {k:"about",name:"プロフィールの写真",where:"プロフィール",img:"images/about-sm.jpg"},
+ {k:"visuals",name:"ビジュアルの写真",where:"ビジュアル",img:"images/visuals-sm.jpg"},
+ {k:"contact",name:"コンタクトの写真",where:"お問い合わせ",img:"images/contact-sm.jpg"}
+];
+var d={photos:{},news:[]};
+try{var t=JSON.parse(localStorage.getItem(K)||"null");if(t&&typeof t==="object"){d.photos=t.photos||{};d.news=t.news||[]}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(K,JSON.stringify(d));return true}catch(e){toast("写真が大きすぎて保存できませんでした。小さい写真でお試しください");return false}}
+var tt;function toast(m,go){$("tm").textContent=m;$("tg").hidden=!go;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("on")},go?6000:3200)}
+function shrink(file,max,q,cb){
+  if(!file||!/^image\//.test(file.type)){toast("画像ファイルを選んでください");return}
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",q))};
+    im.onerror=function(){toast("この写真は読み込めませんでした")};im.src=fr.result};
+  fr.readAsDataURL(file);
+}
+function drawPhotos(){
+  $("photos").innerHTML=SLOTS.map(function(s){var ch=!!d.photos[s.k];
+    return '<div class="ph"><div class="im" data-k="'+s.k+'" style="background-image:url('+(ch?d.photos[s.k]:s.img)+')">'+(ch?'<i>変更済み</i>':'')+'</div><div class="tx"><b>'+s.name+'</b><span class="s">'+s.where+'</span><div class="a"><button class="btn sub" data-pick="'+s.k+'" type="button">変える</button>'+(ch?'<button class="btn del" data-undo="'+s.k+'" type="button">元に戻す</button>':'')+'</div></div></div>'}).join("");
+}
+var pickKey=null,pf=document.createElement("input");pf.type="file";pf.accept="image/*";pf.hidden=true;document.body.appendChild(pf);
+function setPhoto(k,file){shrink(file,1800,.86,function(u){d.photos[k]=u;if(save()){drawPhotos();toast("写真を入れ替えました。サイトに反映されています",true)}else{delete d.photos[k]}})}
+pf.onchange=function(e){if(pickKey)setPhoto(pickKey,e.target.files[0]);e.target.value=""};
+$("photos").addEventListener("click",function(e){
+  var p=e.target.closest("[data-pick]"),u=e.target.closest("[data-undo]");
+  if(p){pickKey=p.dataset.pick;pf.click()}
+  if(u){delete d.photos[u.dataset.undo];save();drawPhotos();toast("元の写真に戻しました")}
+});
+$("photos").addEventListener("dragover",function(e){var im=e.target.closest(".im");if(im){e.preventDefault();im.classList.add("over")}});
+$("photos").addEventListener("dragleave",function(e){var im=e.target.closest(".im");if(im)im.classList.remove("over")});
+$("photos").addEventListener("drop",function(e){var im=e.target.closest(".im");if(im){e.preventDefault();im.classList.remove("over");setPhoto(im.dataset.k,e.dataTransfer.files[0])}});
+
+var nImg=null;
+function setN(u){nImg=u||null;$("nDrop").classList.toggle("has",!!u);if(u)$("nImg").src=u;$("nClr").hidden=!u;$("nMsg").textContent=u?"この写真が使われます":"写真をここにドラッグして置くか、ボタンで選びます"}
+$("nPick").onclick=function(){$("nFile").click()};
+$("nFile").onchange=function(e){shrink(e.target.files[0],600,.84,setN);e.target.value=""};
+$("nClr").onclick=function(){setN(null)};
+var dz=$("nDrop");
+["dragenter","dragover"].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add("over")})});
+["dragleave","drop"].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove("over")})});
+dz.addEventListener("drop",function(e){shrink(e.dataTransfer.files[0],600,.84,setN)});
+function drawList(){
+  var a=d.news.slice().sort(function(x,y){return x.date<y.date?1:-1});
+  $("list").innerHTML=a.length?a.map(function(n){return '<div class="it"><img src="'+(n.img||'favicon.png')+'" alt=""><div class="m"><b>'+esc(n.title)+'</b><span>'+esc(n.date)+' / '+esc(n.tag)+'</span></div><button class="btn del" data-del="'+n.id+'" type="button">消す</button></div>'}).join(""):'<p style="color:#68665f;margin:0">まだ追加したニュースはありません。</p>';
+}
+$("form").onsubmit=function(e){
+  e.preventDefault();
+  var n={id:Date.now(),date:$("nDate").value,tag:$("nTag").value.trim()||"news",title:$("nTitle").value.trim(),body:$("nBody").value.trim(),img:nImg};
+  if(!n.title||!n.date)return;
+  d.news.push(n);
+  if(!save()){d.news.pop();return}
+  $("form").reset();$("nDate").value=new Date().toISOString().slice(0,10);$("nTag").value="news";setN(null);drawList();
+  toast("ニュースを追加しました。サイトに反映されています",true);
+};
+$("list").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;d.news=d.news.filter(function(n){return String(n.id)!==b.dataset.del});save();drawList();toast("消しました")});
+$("reset").onclick=function(){if(this.dataset.s){d={photos:{},news:[]};try{localStorage.removeItem(K)}catch(e){}drawPhotos();drawList();delete this.dataset.s;this.textContent="最初の状態に戻す";toast("最初の状態に戻しました")}else{this.dataset.s=1;this.textContent="本当に戻す?(もう一度押す)";var b=this;setTimeout(function(){delete b.dataset.s;b.textContent="最初の状態に戻す"},3500)}};
+$("nDate").value=new Date().toISOString().slice(0,10);
+drawPhotos();drawList();
+</script>
+</body>
+</html>
